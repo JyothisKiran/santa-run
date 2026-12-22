@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10233e">
+    <title>Santa Run</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <div>
+            <h1>Santa Run</h1>
+            <p class="tagline">A little dash through Christmas</p>
+          </div>
+        </div>
+        <div class="scores" aria-label="Scores">
+          <div><span class="score-label">SCORE</span><strong id="score">00000</strong></div>
+          <div><span class="score-label">BEST</span><strong id="high-score">00000</strong></div>
+        </div>
+      </header>
+
+      <div class="scene-label">
+        <span class="scene-dot" aria-hidden="true"></span>
+        <span id="environment">North Pole</span>
+      </div>
+      <section class="canvas-frame" aria-label="Santa Run game">
+        <canvas id="game" width="700" height="280" aria-label="Santa running game. Press Space or Arrow Up to jump, Arrow Down to duck.">
+          Your browser does not support HTML Canvas.
+        </canvas>
+      </section>
+
+      <footer class="controls">
+        <span><kbd>SPACE</kbd> / <kbd>↑</kbd> Jump</span>
+        <span><kbd>↓</kbd> Duck</span>
+        <span class="hint">Click the game to jump</span>
+      </footer>
+    </main>
+    <script src="game.js" defer></script>
+  </body>
+</html>
