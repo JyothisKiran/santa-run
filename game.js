@@ -19,9 +19,28 @@
   const ENVIRONMENTS = ["North Pole", "Enchanted Forest", "Christmas Village"];
   const HIGH_SCORE_KEY = "santa-run-high-score";
   const SANTA_X = 88;
+  const SANTA_SPRITE_FRAME_WIDTH = 320;
+  const SANTA_SPRITE_FRAME_HEIGHT = 360;
+  const SANTA_SPRITE_WIDTH = 56;
+  const SANTA_SPRITE_HEIGHT = 63;
   const GRAVITY = 1850;
   const JUMP_VELOCITY = -680;
   const MAX_FRAME_TIME = 0.1;
+  const santaSpriteSheet = new Image();
+  let santaSpriteLoaded = false;
+
+  santaSpriteSheet.addEventListener("load", () => {
+    if (santaSpriteSheet.naturalWidth !== SANTA_SPRITE_FRAME_WIDTH * 6 ||
+        santaSpriteSheet.naturalHeight !== SANTA_SPRITE_FRAME_HEIGHT) {
+      console.warn("Santa Run sprite sheet has unexpected dimensions; using the Canvas Santa.");
+      return;
+    }
+    santaSpriteLoaded = true;
+  });
+  santaSpriteSheet.addEventListener("error", (error) => {
+    console.warn("Santa Run could not load its sprite sheet; using the Canvas Santa.", error);
+  });
+  santaSpriteSheet.src = "assets/santa-run-spritesheet.png";
   const keys = new Set();
   const snowflakes = Array.from({ length: 42 }, (_, index) => ({
     x: (index * 167 + 31) % WIDTH,
@@ -426,6 +445,11 @@
   }
 
   function drawSanta() {
+    if (santaSpriteLoaded) {
+      drawSantaSprite();
+      return;
+    }
+
     const ducking = santa.ducking && santa.grounded;
     const runningFrame = Math.floor(santa.runTime * 7) % 2;
     const baseY = ducking ? GROUND_Y - 4 : santa.y + 52;
@@ -474,6 +498,30 @@
       drawHat(23, -47, false);
     }
     ctx.restore();
+  }
+
+  function drawSantaSprite() {
+    let frameIndex;
+    if (!santa.grounded) {
+      frameIndex = 4;
+    } else if (santa.ducking) {
+      frameIndex = 5;
+    } else {
+      frameIndex = Math.floor(santa.runTime * 2.2) % 4;
+    }
+
+    const destinationY = santa.y + 52 - SANTA_SPRITE_HEIGHT;
+    ctx.drawImage(
+      santaSpriteSheet,
+      frameIndex * SANTA_SPRITE_FRAME_WIDTH,
+      0,
+      SANTA_SPRITE_FRAME_WIDTH,
+      SANTA_SPRITE_FRAME_HEIGHT,
+      SANTA_X - 6,
+      destinationY,
+      SANTA_SPRITE_WIDTH,
+      SANTA_SPRITE_HEIGHT
+    );
   }
 
   function drawBeard(x, y) {
