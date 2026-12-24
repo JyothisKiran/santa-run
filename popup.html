@@ -17,26 +17,32 @@
             <p class="tagline">A little dash through Christmas</p>
           </div>
         </div>
-        <div class="scores" aria-label="Scores">
-          <div><span class="score-label">SCORE</span><strong id="score">00000</strong></div>
-          <div><span class="score-label">BEST</span><strong id="high-score">00000</strong></div>
+        <div class="scores" role="group" aria-label="Game scores">
+          <div class="score-card score-card--current">
+            <span class="score-label">SCORE</span>
+            <strong id="score">00000</strong>
+          </div>
+          <div class="score-card score-card--best">
+            <span class="score-label">BEST</span>
+            <strong id="high-score">00000</strong>
+          </div>
         </div>
       </header>
 
-      <div class="scene-label">
+      <div class="scene-label" role="status" aria-label="Current environment">
         <span class="scene-dot" aria-hidden="true"></span>
         <span id="environment">North Pole</span>
       </div>
       <section class="canvas-frame" aria-label="Santa Run game">
-        <canvas id="game" width="700" height="280" aria-label="Santa running game. Press Space or Arrow Up to jump, Arrow Down to duck.">
+        <canvas id="game" width="700" height="280" tabindex="0" aria-label="Santa running game. Press Space or Arrow Up to jump, Arrow Down to duck.">
           Your browser does not support HTML Canvas.
         </canvas>
       </section>
 
       <footer class="controls">
         <span><kbd>SPACE</kbd> / <kbd>↑</kbd> Jump</span>
-        <span><kbd>↓</kbd> Duck</span>
-        <span class="hint">Click the game to jump</span>
+        <span><kbd>↓</kbd> Hold to duck</span>
+        <span class="hint">Click / tap to start or jump</span>
       </footer>
     </main>
     <script src="game.js" defer></script>
