@@ -21,8 +21,16 @@
   const SANTA_X = 88;
   const SANTA_SPRITE_FRAME_WIDTH = 320;
   const SANTA_SPRITE_FRAME_HEIGHT = 360;
-  const SANTA_SPRITE_WIDTH = 56;
-  const SANTA_SPRITE_HEIGHT = 63;
+  const SANTA_SPRITE_SCALE = 0.175;
+  // Measured non-transparent source rectangles; every frame's visible bottom is row 350.
+  const SANTA_SPRITE_FRAMES = [
+    { x: 33, y: 20, width: 253, height: 330 },
+    { x: 24, y: 28, width: 272, height: 322 },
+    { x: 24, y: 20, width: 271, height: 330 },
+    { x: 28, y: 22, width: 264, height: 328 },
+    { x: 26, y: 38, width: 267, height: 312 },
+    { x: 38, y: 165, width: 244, height: 185 }
+  ];
   const GRAVITY = 1850;
   const JUMP_VELOCITY = -680;
   const MAX_FRAME_TIME = 0.1;
@@ -62,6 +70,8 @@
   let accumulator = 0;
   let focused = document.hasFocus();
   let lastEnvironment = 0;
+  let debugDraw = false;
+  let santaSpriteDestination = null;
   let obstacles = [];
 
   const santa = {
@@ -510,17 +520,28 @@
       frameIndex = Math.floor(santa.runTime * 2.2) % 4;
     }
 
-    const destinationY = santa.y + 52 - SANTA_SPRITE_HEIGHT;
+    const frame = SANTA_SPRITE_FRAMES[frameIndex];
+    const sourceX = frameIndex * SANTA_SPRITE_FRAME_WIDTH + frame.x;
+    const sourceBottom = frame.y + frame.height;
+    const destinationBaseY = santa.y + 52;
+    const destinationX = SANTA_X - 6 + frame.x * SANTA_SPRITE_SCALE;
+    const destinationY = destinationBaseY - sourceBottom * SANTA_SPRITE_SCALE;
+    santaSpriteDestination = {
+      x: destinationX,
+      y: destinationY + frame.y * SANTA_SPRITE_SCALE,
+      width: frame.width * SANTA_SPRITE_SCALE,
+      height: frame.height * SANTA_SPRITE_SCALE
+    };
     ctx.drawImage(
       santaSpriteSheet,
-      frameIndex * SANTA_SPRITE_FRAME_WIDTH,
-      0,
-      SANTA_SPRITE_FRAME_WIDTH,
-      SANTA_SPRITE_FRAME_HEIGHT,
-      SANTA_X - 6,
-      destinationY,
-      SANTA_SPRITE_WIDTH,
-      SANTA_SPRITE_HEIGHT
+      sourceX,
+      frame.y,
+      frame.width,
+      frame.height,
+      santaSpriteDestination.x,
+      santaSpriteDestination.y,
+      santaSpriteDestination.width,
+      santaSpriteDestination.height
     );
   }
 
@@ -722,6 +743,43 @@
     drawObstacles();
     drawSanta();
     drawOverlay();
+    if (debugDraw) drawDebugOverlay();
+  }
+
+  function drawDebugOverlay() {
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#ff2f55";
+    const santaHitbox = getSantaHitbox();
+    ctx.strokeRect(santaHitbox.x, santaHitbox.y, santaHitbox.width, santaHitbox.height);
+
+    ctx.strokeStyle = "#ffe14a";
+    for (const obstacle of obstacles) {
+      const padding = obstacle.type === "owl" ? 5 : 6;
+      ctx.strokeRect(
+        obstacle.x + padding,
+        obstacle.y + padding,
+        obstacle.width - padding * 2,
+        obstacle.height - padding * 2
+      );
+    }
+
+    if (santaSpriteLoaded && santaSpriteDestination) {
+      ctx.strokeStyle = "#47e5ff";
+      ctx.strokeRect(
+        santaSpriteDestination.x,
+        santaSpriteDestination.y,
+        santaSpriteDestination.width,
+        santaSpriteDestination.height
+      );
+    }
+
+    ctx.strokeStyle = "#55f28c";
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(WIDTH, GROUND_Y);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function frame(timestamp) {
@@ -748,6 +806,11 @@
       event.preventDefault();
     }
     if (event.repeat) return;
+    if (key === "F2") {
+      debugDraw = !debugDraw;
+      event.preventDefault();
+      return;
+    }
     keys.add(key);
     if (key === "Space" || key === "ArrowUp") {
       startOrJump();
